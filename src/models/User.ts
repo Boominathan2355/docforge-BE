@@ -1,0 +1,40 @@
+import { InferSchemaType, Schema, model } from 'mongoose';
+import { GLOBAL_ROLES } from '../constants/roles';
+
+const userSchema = new Schema(
+	{
+		name: {
+			type: String,
+			required: true,
+			trim: true,
+			minlength: 2,
+			maxlength: 120,
+		},
+		email: {
+			type: String,
+			required: true,
+			unique: true,
+			lowercase: true,
+			trim: true,
+			maxlength: 255,
+		},
+		passwordHash: {
+			type: String,
+			required: true,
+			minlength: 60,
+		},
+		role: {
+			type: String,
+			enum: GLOBAL_ROLES,
+			default: 'Viewer',
+			required: true,
+		},
+	},
+	{
+		timestamps: true,
+	},
+);
+
+export type UserDocument = InferSchemaType<typeof userSchema>;
+export const User = model('User', userSchema);
+
