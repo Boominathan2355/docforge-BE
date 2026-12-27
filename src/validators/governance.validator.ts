@@ -61,6 +61,11 @@ export const updateProductBodySchema = z
     message: 'At least one field must be provided',
   });
 
+export const listGrantsQuerySchema = z.object({
+  resourceType: z.enum(RESOURCE_TYPES),
+  resourceId: objectIdSchema,
+});
+
 export const upsertGrantBodySchema = z.object({
   subjectType: z.enum(SUBJECT_TYPES),
   subjectId: z.string().trim().min(1),
@@ -71,19 +76,39 @@ export const upsertGrantBodySchema = z.object({
 });
 
 export const adminCreateUserBodySchema = z.object({
-  username: z.string().trim().min(2).max(60),
+  username: z
+    .string()
+    .trim()
+    .min(2)
+    .max(60)
+    .refine((val) => !/\s/.test(val), 'Username cannot contain spaces'),
   name: z.string().trim().min(2).max(120).optional(),
   email: z.string().trim().email().max(255).optional(),
-  password: z.string().min(8).max(72),
+  password: z
+    .string()
+    .min(8)
+    .max(72)
+    .refine((val) => !/\s/.test(val), 'Password cannot contain spaces'),
   role: z.enum(GLOBAL_ROLES).default('MEMBER'),
   groupIds: z.array(z.string().trim().min(1)).optional(),
 });
 
 export const adminUpdateUserBodySchema = z
   .object({
-    username: z.string().trim().min(2).max(60).optional(),
+    username: z
+      .string()
+      .trim()
+      .min(2)
+      .max(60)
+      .refine((val) => !/\s/.test(val), 'Username cannot contain spaces')
+      .optional(),
     name: z.string().trim().min(2).max(120).optional(),
-    password: z.string().min(8).max(72).optional(),
+    password: z
+      .string()
+      .min(8)
+      .max(72)
+      .refine((val) => !/\s/.test(val), 'Password cannot contain spaces')
+      .optional(),
     role: z.enum(GLOBAL_ROLES).optional(),
     isActive: z.boolean().optional(),
   })

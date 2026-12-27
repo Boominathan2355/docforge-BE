@@ -18,3 +18,9 @@ export const extractMentionEmails = (body: string): string[] => {
   const emails = matches.map((value) => value.slice(1).toLowerCase());
   return Array.from(new Set(emails));
 };
+
+export const extractMentionUsernames = (body: string): string[] => {
+  const matches = body.match(/(?:^|\s)@([a-zA-Z0-9._-]{2,60})(?![a-zA-Z0-9._%+-]*@)/g) ?? [];
+  const usernames = matches.map((value) => value.trim().slice(1).toLowerCase());
+  return Array.from(new Set(usernames));
+};

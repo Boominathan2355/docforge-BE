@@ -222,6 +222,15 @@ export const deleteProduct = async (productId: string, user: AuthUser, ip = ''):
   });
 };
 
+export const listPermissionGrants = async (
+  resourceType: ResourceType,
+  resourceId: string,
+  actor: AuthUser,
+) => {
+  await assertCan(actor, 'admin', { type: resourceType, id: resourceId });
+  return PermissionGrant.find({ resourceType, resourceId }).sort({ updatedAt: -1 });
+};
+
 export const upsertPermissionGrant = async (
   input: {
     subjectType: SubjectType;

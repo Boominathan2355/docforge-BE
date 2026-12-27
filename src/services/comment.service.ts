@@ -3,7 +3,7 @@ import { hasRoleAtLeast } from '../constants/roles';
 import { Comment, User } from '../models';
 import type { AuthUser } from '../types/auth';
 import { AppError } from '../utils/appError';
-import { extractMentionEmails } from '../utils/string';
+import { extractMentionEmails, extractMentionUsernames } from '../utils/string';
 import { assertPageAccess, assertSpaceAccess } from './permission.service';
 
 interface CreateCommentInput {
@@ -33,14 +33,20 @@ const toObjectId = (value: string): Types.ObjectId => {
 
 const resolveMentionUserIds = async (body: string): Promise<Types.ObjectId[]> => {
   const mentionEmails = extractMentionEmails(body);
-  if (mentionEmails.length === 0) {
+  const mentionUsernames = extractMentionUsernames(body);
+  if (mentionEmails.length === 0 && mentionUsernames.length === 0) {
     return [];
   }
 
-  const users = await User.find({
-    email: { $in: mentionEmails },
-  }).select('_id');
+  const orConditions: Record<string, unknown>[] = [];
+  if (mentionEmails.length > 0) {
+    orConditions.push({ email: { $in: mentionEmails } });
+  }
+  if (mentionUsernames.length > 0) {
+    orConditions.push({ username: { $in: mentionUsernames } });
+  }
 
+  const users = await User.find({ $or: orConditions }).select('_id');
   return users.map((user) => user._id as Types.ObjectId);
 };
 

@@ -12,6 +12,7 @@ import {
   getProjectById,
   listAllUsersForSuperAdmin,
   listAuditLogs,
+  listPermissionGrants,
   listProductsForUser,
   listProjectsForUser,
   revokePermissionGrant,
@@ -81,6 +82,14 @@ export const deleteProductController = asyncHandler(async (req: Request, res: Re
   const authReq = req as AuthenticatedRequest;
   await deleteProduct(req.params.productId, authReq.user, req.ip);
   res.status(200).json({ message: 'Product deleted successfully' });
+});
+
+export const listGrantsController = asyncHandler(async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  const resourceType = String(req.query.resourceType) as 'project' | 'product' | 'space' | 'page';
+  const resourceId = String(req.query.resourceId);
+  const grants = await listPermissionGrants(resourceType, resourceId, authReq.user);
+  res.status(200).json({ grants });
 });
 
 export const upsertGrantController = asyncHandler(async (req: Request, res: Response) => {

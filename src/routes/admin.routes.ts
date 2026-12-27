@@ -9,6 +9,7 @@ import {
   adminListProjectsController,
   adminListUsersController,
   adminUpdateUserController,
+  listGrantsController,
   revokeGrantController,
   upsertGrantController,
 } from '../controllers/governance.controller';
@@ -18,6 +19,7 @@ import {
   adminCreateUserBodySchema,
   adminUpdateUserBodySchema,
   grantIdParamsSchema,
+  listGrantsQuerySchema,
   updateUserRoleBodySchema,
   upsertGrantBodySchema,
   userIdParamsSchema,
@@ -64,6 +66,12 @@ adminRoutes.delete(
 adminRoutes.get('/audit-logs', requireGlobalRole('SUPER_ADMIN'), adminListAuditLogsController);
 
 // Permission grant/revoke endpoints (Admin of target resource or Super Admin)
+adminRoutes.get(
+  '/grants',
+  requireGlobalRole('ADMIN'),
+  validate({ query: listGrantsQuerySchema }),
+  listGrantsController,
+);
 adminRoutes.post(
   '/grants',
   requireGlobalRole('ADMIN'),
