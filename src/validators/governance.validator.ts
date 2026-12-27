@@ -79,6 +79,24 @@ export const adminCreateUserBodySchema = z.object({
   groupIds: z.array(z.string().trim().min(1)).optional(),
 });
 
+export const adminUpdateUserBodySchema = z
+  .object({
+    username: z.string().trim().min(2).max(60).optional(),
+    name: z.string().trim().min(2).max(120).optional(),
+    password: z.string().min(8).max(72).optional(),
+    role: z.enum(GLOBAL_ROLES).optional(),
+    isActive: z.boolean().optional(),
+  })
+  .refine(
+    (v) =>
+      v.username !== undefined ||
+      v.name !== undefined ||
+      v.password !== undefined ||
+      v.role !== undefined ||
+      v.isActive !== undefined,
+    { message: 'At least one field must be provided' },
+  );
+
 export const updateUserRoleBodySchema = z.object({
   role: z.enum(GLOBAL_ROLES),
 });

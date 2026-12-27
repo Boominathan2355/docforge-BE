@@ -17,6 +17,7 @@ import {
   revokePermissionGrant,
   updateProduct,
   updateProject,
+  updateUserByAdmin,
   upsertPermissionGrant,
 } from '../services/governance.service';
 import type { AuthenticatedRequest } from '../types/http';
@@ -115,6 +116,12 @@ export const adminCreateUserController = asyncHandler(async (req: Request, res: 
   const authReq = req as AuthenticatedRequest;
   const user = await createUserByAdmin(req.body, authReq.user, req.ip);
   res.status(201).json({ user });
+});
+
+export const adminUpdateUserController = asyncHandler(async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  const user = await updateUserByAdmin(req.params.userId, req.body, authReq.user, req.ip);
+  res.status(200).json({ user });
 });
 
 export const adminChangeUserRoleController = asyncHandler(async (req: Request, res: Response) => {

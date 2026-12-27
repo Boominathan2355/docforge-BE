@@ -8,6 +8,7 @@ import {
   adminListProductsController,
   adminListProjectsController,
   adminListUsersController,
+  adminUpdateUserController,
   revokeGrantController,
   upsertGrantController,
 } from '../controllers/governance.controller';
@@ -15,6 +16,7 @@ import { requireGlobalRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import {
   adminCreateUserBodySchema,
+  adminUpdateUserBodySchema,
   grantIdParamsSchema,
   updateUserRoleBodySchema,
   upsertGrantBodySchema,
@@ -34,6 +36,12 @@ adminRoutes.post(
   requireGlobalRole('SUPER_ADMIN'),
   validate({ body: adminCreateUserBodySchema }),
   adminCreateUserController,
+);
+adminRoutes.patch(
+  '/users/:userId',
+  requireGlobalRole('SUPER_ADMIN'),
+  validate({ params: userIdParamsSchema, body: adminUpdateUserBodySchema }),
+  adminUpdateUserController,
 );
 adminRoutes.patch(
   '/users/:userId/role',

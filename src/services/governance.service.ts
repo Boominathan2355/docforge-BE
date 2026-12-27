@@ -373,6 +373,82 @@ export const createUserByAdmin = async (
   };
 };
 
+export const updateUserByAdmin = async (
+  userId: string,
+  input: {
+    username?: string;
+    name?: string;
+    password?: string;
+    role?: GlobalRole;
+    isActive?: boolean;
+  },
+  actor: AuthUser,
+  ip = '',
+) => {
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new AppError('User not found', 404, 'USER_NOT_FOUND');
+  }
+
+  const before = {
+    username: user.username,
+    name: user.name,
+    role: user.role,
+    isActive: user.isActive,
+  };
+
+  if (input.username !== undefined) {
+    const normalizedUsername = input.username.trim().toLowerCase();
+    const conflict = await User.findOne({ username: normalizedUsername, _id: { $ne: user._id } });
+    if (conflict) {
+      throw new AppError('Username is already taken', 409, 'AUTH_USER_EXISTS');
+    }
+    user.username = normalizedUsername;
+  }
+
+  if (input.name !== undefined) {
+    user.name = input.name.trim();
+  }
+
+  if (input.password !== undefined) {
+    user.passwordHash = await bcrypt.hash(input.password, 12);
+  }
+
+  if (input.role !== undefined) {
+    user.role = input.role;
+  }
+
+  if (input.isActive !== undefined) {
+    user.isActive = input.isActive;
+  }
+
+  await user.save({ validateModifiedOnly: true });
+
+  await recordAuditLog({
+    actorId: actor.id,
+    action: 'user.update',
+    resourceType: 'user',
+    resourceId: user._id.toString(),
+    before,
+    after: {
+      username: user.username,
+      name: user.name,
+      role: user.role,
+      isActive: user.isActive,
+    },
+    ip,
+  });
+
+  return {
+    id: user._id.toString(),
+    username: user.username,
+    name: user.name,
+    email: user.email ?? undefined,
+    role: user.role,
+    isActive: user.isActive,
+  };
+};
+
 export const changeUserRole = async (
   userId: string,
   newRole: GlobalRole,
@@ -386,7 +462,7 @@ export const changeUserRole = async (
 
   const before = { role: user.role };
   user.role = newRole;
-  await user.save();
+  await user.save({ validateModifiedOnly: true });
 
   await recordAuditLog({
     actorId: actor.id,
@@ -400,8 +476,9 @@ export const changeUserRole = async (
 
   return {
     id: user._id.toString(),
+    username: user.username,
     name: user.name,
-    email: user.email,
+    email: user.email ?? undefined,
     role: user.role,
     isActive: user.isActive,
   };
@@ -415,7 +492,7 @@ export const deactivateUser = async (userId: string, actor: AuthUser, ip = '') =
 
   const before = { isActive: user.isActive };
   user.isActive = false;
-  await user.save();
+  await user.save({ validateModifiedOnly: true });
 
   await recordAuditLog({
     actorId: actor.id,
@@ -429,8 +506,9 @@ export const deactivateUser = async (userId: string, actor: AuthUser, ip = '') =
 
   return {
     id: user._id.toString(),
+    username: user.username,
     name: user.name,
-    email: user.email,
+    email: user.email ?? undefined,
     role: user.role,
     isActive: user.isActive,
   };
