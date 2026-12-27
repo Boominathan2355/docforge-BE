@@ -422,6 +422,30 @@ export const deactivateUser = async (userId: string, actor: AuthUser, ip = '') =
   };
 };
 
+export const deleteUser = async (userId: string, actor: AuthUser, ip = ''): Promise<void> => {
+  if (actor.id === userId) {
+    throw new AppError('Cannot delete your own account', 400, 'USER_SELF_DELETE_FORBIDDEN');
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new AppError('User not found', 404, 'USER_NOT_FOUND');
+  }
+
+  const before = { name: user.name, email: user.email, role: user.role, isActive: user.isActive };
+  await User.deleteOne({ _id: user._id });
+
+  await recordAuditLog({
+    actorId: actor.id,
+    action: 'user.delete',
+    resourceType: 'user',
+    resourceId: userId,
+    before,
+    after: null,
+    ip,
+  });
+};
+
 export const listAuditLogs = async (limit = 100) => {
   return AuditLog.find()
     .sort({ timestamp: -1 })

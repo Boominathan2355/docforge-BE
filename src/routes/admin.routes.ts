@@ -3,6 +3,7 @@ import {
   adminChangeUserRoleController,
   adminCreateUserController,
   adminDeactivateUserController,
+  adminDeleteUserController,
   adminListAuditLogsController,
   adminListProductsController,
   adminListProjectsController,
@@ -45,6 +46,12 @@ adminRoutes.patch(
   requireGlobalRole('SUPER_ADMIN'),
   validate({ params: userIdParamsSchema }),
   adminDeactivateUserController,
+);
+adminRoutes.delete(
+  '/users/:userId',
+  requireGlobalRole('SUPER_ADMIN'),
+  validate({ params: userIdParamsSchema }),
+  adminDeleteUserController,
 );
 adminRoutes.get('/audit-logs', requireGlobalRole('SUPER_ADMIN'), adminListAuditLogsController);
 

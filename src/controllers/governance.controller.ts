@@ -7,6 +7,7 @@ import {
   deactivateUser,
   deleteProduct,
   deleteProject,
+  deleteUser,
   getProductById,
   getProjectById,
   listAllUsersForSuperAdmin,
@@ -126,6 +127,12 @@ export const adminDeactivateUserController = asyncHandler(async (req: Request, r
   const authReq = req as AuthenticatedRequest;
   const user = await deactivateUser(req.params.userId, authReq.user, req.ip);
   res.status(200).json({ user });
+});
+
+export const adminDeleteUserController = asyncHandler(async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  await deleteUser(req.params.userId, authReq.user, req.ip);
+  res.status(200).json({ message: 'User deleted successfully' });
 });
 
 export const adminListAuditLogsController = asyncHandler(async (req: Request, res: Response) => {
