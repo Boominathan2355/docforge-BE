@@ -1,6 +1,5 @@
 import type { RequestHandler } from 'express';
 import {
-  bootstrapSuperAdmin,
   getCurrentUser,
   login,
   logout,
@@ -19,11 +18,6 @@ const buildSessionContext = (request: AuthenticatedRequest | Parameters<RequestH
 
 export const signupController: RequestHandler = asyncHandler(async (req, res) => {
   const response = await signup(req.body, buildSessionContext(req));
-  res.status(201).json(response);
-});
-
-export const bootstrapSuperAdminController: RequestHandler = asyncHandler(async (req, res) => {
-  const response = await bootstrapSuperAdmin(req.body, buildSessionContext(req));
   res.status(201).json(response);
 });
 

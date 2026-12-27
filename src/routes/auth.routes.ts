@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import {
-  bootstrapSuperAdminController,
   loginController,
   logoutController,
   meController,
@@ -19,7 +18,6 @@ import {
 const authRoutes = Router();
 
 authRoutes.post('/signup', validate({ body: signupBodySchema }), signupController);
-authRoutes.post('/bootstrap-super-admin', validate({ body: signupBodySchema }), bootstrapSuperAdminController);
 authRoutes.post('/login', validate({ body: loginBodySchema }), loginController);
 authRoutes.post('/refresh', validate({ body: refreshBodySchema }), refreshController);
 authRoutes.post('/logout', validate({ body: logoutBodySchema }), logoutController);

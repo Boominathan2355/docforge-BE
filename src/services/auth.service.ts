@@ -121,18 +121,6 @@ export const signup = async (input: SignupInput, context: SessionContext): Promi
   };
 };
 
-export const bootstrapSuperAdmin = async (
-  input: Omit<SignupInput, 'role'>,
-  context: SessionContext,
-): Promise<AuthResponse> => {
-  const existingSuperAdmin = await User.exists({ role: 'SUPER_ADMIN' });
-  if (existingSuperAdmin) {
-    throw new AppError('A Super Admin already exists', 409, 'SUPER_ADMIN_EXISTS');
-  }
-
-  return signup({ ...input, role: 'SUPER_ADMIN' }, context);
-};
-
 export const login = async (input: LoginInput, context: SessionContext): Promise<AuthResponse> => {
   const normalizedIdentifier = input.username.trim().toLowerCase();
   const user = await User.findOne({
