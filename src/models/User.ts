@@ -26,8 +26,17 @@ const userSchema = new Schema(
 		role: {
 			type: String,
 			enum: GLOBAL_ROLES,
-			default: 'Viewer',
+			default: 'MEMBER',
 			required: true,
+		},
+		isActive: {
+			type: Boolean,
+			default: true,
+			required: true,
+		},
+		groupIds: {
+			type: [String],
+			default: [],
 		},
 	},
 	{

@@ -1,0 +1,83 @@
+import { z } from 'zod';
+import {
+  GLOBAL_ROLES,
+  normalizeResourceRole,
+  RESOURCE_ROLES,
+  type LegacyRoleInput,
+} from '../constants/roles';
+import { GRANT_EFFECTS, RESOURCE_TYPES, SUBJECT_TYPES } from '../models/PermissionGrant';
+import { objectIdSchema } from './common.validator';
+
+const resourceRoleSchema = z.preprocess(
+  (value) => (typeof value === 'string' ? normalizeResourceRole(value as LegacyRoleInput) : value),
+  z.enum(RESOURCE_ROLES),
+);
+
+export const projectIdParamsSchema = z.object({
+  projectId: objectIdSchema,
+});
+
+export const productIdParamsSchema = z.object({
+  productId: objectIdSchema,
+});
+
+export const grantIdParamsSchema = z.object({
+  grantId: objectIdSchema,
+});
+
+export const userIdParamsSchema = z.object({
+  userId: objectIdSchema,
+});
+
+export const createProjectBodySchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  description: z.string().max(1000).optional(),
+  memberIds: z.array(objectIdSchema).optional(),
+});
+
+export const updateProjectBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120).optional(),
+    description: z.string().max(1000).optional(),
+    memberIds: z.array(objectIdSchema).optional(),
+  })
+  .refine(
+    (v) => v.name !== undefined || v.description !== undefined || v.memberIds !== undefined,
+    { message: 'At least one field must be provided' },
+  );
+
+export const createProductBodySchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  description: z.string().max(1000).optional(),
+  projectId: objectIdSchema,
+});
+
+export const updateProductBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(120).optional(),
+    description: z.string().max(1000).optional(),
+  })
+  .refine((v) => v.name !== undefined || v.description !== undefined, {
+    message: 'At least one field must be provided',
+  });
+
+export const upsertGrantBodySchema = z.object({
+  subjectType: z.enum(SUBJECT_TYPES),
+  subjectId: z.string().trim().min(1),
+  resourceType: z.enum(RESOURCE_TYPES),
+  resourceId: objectIdSchema,
+  role: resourceRoleSchema,
+  effect: z.enum(GRANT_EFFECTS).default('allow'),
+});
+
+export const adminCreateUserBodySchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(255),
+  password: z.string().min(8).max(72),
+  role: z.enum(GLOBAL_ROLES).default('MEMBER'),
+  groupIds: z.array(z.string().trim().min(1)).optional(),
+});
+
+export const updateUserRoleBodySchema = z.object({
+  role: z.enum(GLOBAL_ROLES),
+});

@@ -5,6 +5,7 @@ import type { AuthUser } from '../types/auth';
 import { AppError } from '../utils/appError';
 import { escapeRegExp } from '../utils/string';
 import { sanitizePageContent } from '../utils/sanitize';
+import { recordAuditLog } from './audit.service';
 import { assertPageAccess, assertSpaceAccess } from './permission.service';
 
 interface CreatePageInput {
@@ -378,6 +379,15 @@ export const deletePage = async (pageId: string, user: AuthUser): Promise<{ dele
   } finally {
     await session.endSession();
   }
+
+  await recordAuditLog({
+    actorId: user.id,
+    action: 'page.delete',
+    resourceType: 'page',
+    resourceId: page._id.toString(),
+    before: { title: page.title, space: String(page.space), path: page.path },
+    after: { deletedCount },
+  });
 
   return {
     deletedCount,

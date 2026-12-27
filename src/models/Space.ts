@@ -11,7 +11,7 @@ const memberSchema = new Schema(
     role: {
       type: String,
       enum: SPACE_ROLES,
-      default: 'Viewer',
+      default: 'viewer',
       required: true,
     },
   },
@@ -41,6 +41,17 @@ const spaceSchema = new Schema(
       type: String,
       default: '',
       maxlength: 1000,
+    },
+    productId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Product',
+      default: null,
+      index: true,
+    },
+    isCompanyDoc: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
     createdBy: {
       type: Schema.Types.ObjectId,

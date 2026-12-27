@@ -8,6 +8,7 @@ export interface AccessTokenPayload extends JwtPayload {
   email: string;
   name: string;
   role: AuthUser['role'];
+  groupIds?: string[];
 }
 
 export interface RefreshTokenPayload extends JwtPayload {
@@ -28,6 +29,7 @@ export const signAccessToken = (user: AuthUser): string => {
     email: user.email,
     name: user.name,
     role: user.role,
+    groupIds: user.groupIds ?? [],
   };
 
   return jwt.sign(payload, env.JWT_ACCESS_SECRET, {

@@ -31,6 +31,7 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
       name: payload.name,
       email: payload.email,
       role: payload.role,
+      groupIds: payload.groupIds ?? [],
     };
 
     next();

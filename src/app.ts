@@ -7,8 +7,11 @@ import { requireAuth } from './middlewares/auth.middleware';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { apiRateLimiter, authRateLimiter } from './middlewares/rateLimit.middleware';
 import authRoutes from './routes/auth.routes';
+import adminRoutes from './routes/admin.routes';
 import commentRoutes from './routes/comment.routes';
 import pageRoutes from './routes/page.routes';
+import productRoutes from './routes/product.routes';
+import projectRoutes from './routes/project.routes';
 import spaceRoutes from './routes/space.routes';
 import attachmentRoutes from './routes/attachment.routes';
 
@@ -43,6 +46,10 @@ export const createApp = () => {
 
   app.use('/api', apiRateLimiter);
   app.use('/api/auth', authRateLimiter, authRoutes);
+  app.use('/api/admin', requireAuth, adminRoutes);
+  app.use('/admin', apiRateLimiter, requireAuth, adminRoutes);
+  app.use('/api/projects', requireAuth, projectRoutes);
+  app.use('/api/products', requireAuth, productRoutes);
   app.use('/api/spaces', requireAuth, spaceRoutes);
   app.use('/api', requireAuth, pageRoutes);
   app.use('/api', requireAuth, commentRoutes);

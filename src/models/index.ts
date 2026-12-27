@@ -1,6 +1,10 @@
+export { AuditLog } from './AuditLog';
 export { Comment } from './Comment';
 export { Page } from './Page';
 export { PageVersion } from './PageVersion';
+export { PermissionGrant } from './PermissionGrant';
+export { Product } from './Product';
+export { Project } from './Project';
 export { RefreshToken } from './RefreshToken';
 export { Space } from './Space';
 export { User } from './User';

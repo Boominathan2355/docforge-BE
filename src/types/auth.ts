@@ -5,6 +5,8 @@ export interface AuthUser {
   name: string;
   email: string;
   role: GlobalRole;
+  groupIds?: string[];
+  isActive?: boolean;
 }
 
 export interface SpaceAccessContext {

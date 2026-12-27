@@ -36,12 +36,16 @@ export interface LoginInput {
   password: string;
 }
 
+import { recordAuditLog } from './audit.service';
+
 const toAuthUser = (user: HydratedDocument<UserDocument>): AuthUser => {
   return {
     id: user._id.toString(),
     name: user.name,
     email: user.email,
     role: user.role,
+    groupIds: user.groupIds ?? [],
+    isActive: user.isActive,
   };
 };
 
@@ -82,7 +86,18 @@ export const signup = async (input: SignupInput, context: SessionContext): Promi
     name: input.name.trim(),
     email: normalizedEmail,
     passwordHash,
-    role: input.role ?? 'Viewer',
+    role: input.role ?? 'MEMBER',
+    isActive: true,
+  });
+
+  await recordAuditLog({
+    actorId: user._id.toString(),
+    action: 'user.create',
+    resourceType: 'user',
+    resourceId: user._id.toString(),
+    before: null,
+    after: { name: user.name, email: user.email, role: user.role, isActive: user.isActive },
+    ip: context.ipAddress ?? '',
   });
 
   const tokens = await issueTokensForUser(user, context);
@@ -98,6 +113,10 @@ export const login = async (input: LoginInput, context: SessionContext): Promise
 
   if (!user) {
     throw new AppError('Invalid credentials', 401, 'AUTH_INVALID_CREDENTIALS');
+  }
+
+  if (user.isActive === false) {
+    throw new AppError('User account is deactivated', 403, 'AUTH_USER_DEACTIVATED');
   }
 
   const isPasswordValid = await bcrypt.compare(input.password, user.passwordHash);
@@ -130,8 +149,8 @@ export const refreshSession = async (
   }
 
   const user = await User.findById(tokenRecord.user);
-  if (!user) {
-    throw new AppError('User no longer exists', 401, 'AUTH_USER_NOT_FOUND');
+  if (!user || user.isActive === false) {
+    throw new AppError('User no longer exists or is deactivated', 401, 'AUTH_USER_NOT_FOUND');
   }
 
   tokenRecord.revokedAt = new Date();
