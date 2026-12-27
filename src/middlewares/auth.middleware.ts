@@ -17,7 +17,9 @@ const extractBearerToken = (authorizationHeader?: string): string | null => {
   return token;
 };
 
-export const requireAuth: RequestHandler = (req, _res, next) => {
+import { User } from '../models/User';
+
+export const requireAuth: RequestHandler = async (req, _res, next) => {
   const token = extractBearerToken(req.header('Authorization'));
   if (!token) {
     return next(new AppError('Authentication token is missing', 401, 'AUTH_REQUIRED'));
@@ -25,13 +27,21 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
 
   try {
     const payload = verifyAccessToken(token);
+    const dbUser = await User.findById(payload.sub).select('name email role groupIds isActive');
+    if (!dbUser) {
+      return next(new AppError('User account no longer exists', 401, 'AUTH_USER_NOT_FOUND'));
+    }
+    if (dbUser.isActive === false) {
+      return next(new AppError('User account is deactivated', 403, 'AUTH_USER_DEACTIVATED'));
+    }
+
     const authRequest = req as AuthenticatedRequest;
     authRequest.user = {
       id: payload.sub,
-      name: payload.name,
-      email: payload.email,
-      role: payload.role,
-      groupIds: payload.groupIds ?? [],
+      name: dbUser.name || payload.name,
+      email: dbUser.email ?? payload.email,
+      role: dbUser.role || payload.role,
+      groupIds: dbUser.groupIds ?? payload.groupIds ?? [],
     };
 
     next();

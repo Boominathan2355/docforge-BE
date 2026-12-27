@@ -154,6 +154,10 @@ export const createProduct = async (
   ip = '',
 ) => {
   await assertCan(user, 'admin', { type: 'project', id: input.projectId });
+  const projectExists = await Project.exists({ _id: input.projectId });
+  if (!projectExists) {
+    throw new AppError('Parent project not found', 404, 'PROJECT_NOT_FOUND');
+  }
 
   const product = await Product.create({
     name: input.name.trim(),
@@ -414,6 +418,28 @@ export const updateUserByAdmin = async (
     user.passwordHash = await bcrypt.hash(input.password, 12);
   }
 
+  if (input.role !== undefined && user.role === 'SUPER_ADMIN' && input.role !== 'SUPER_ADMIN') {
+    const otherSuperAdmins = await User.countDocuments({
+      role: 'SUPER_ADMIN',
+      isActive: true,
+      _id: { $ne: user._id },
+    });
+    if (otherSuperAdmins === 0) {
+      throw new AppError('Cannot demote the last active Super Admin', 400, 'LAST_SUPER_ADMIN_FORBIDDEN');
+    }
+  }
+
+  if (input.isActive === false && user.role === 'SUPER_ADMIN') {
+    const otherSuperAdmins = await User.countDocuments({
+      role: 'SUPER_ADMIN',
+      isActive: true,
+      _id: { $ne: user._id },
+    });
+    if (otherSuperAdmins === 0) {
+      throw new AppError('Cannot deactivate the last active Super Admin', 400, 'LAST_SUPER_ADMIN_FORBIDDEN');
+    }
+  }
+
   if (input.role !== undefined) {
     user.role = input.role;
   }
@@ -460,6 +486,17 @@ export const changeUserRole = async (
     throw new AppError('User not found', 404, 'USER_NOT_FOUND');
   }
 
+  if (user.role === 'SUPER_ADMIN' && newRole !== 'SUPER_ADMIN') {
+    const otherSuperAdmins = await User.countDocuments({
+      role: 'SUPER_ADMIN',
+      isActive: true,
+      _id: { $ne: user._id },
+    });
+    if (otherSuperAdmins === 0) {
+      throw new AppError('Cannot demote the last active Super Admin', 400, 'LAST_SUPER_ADMIN_FORBIDDEN');
+    }
+  }
+
   const before = { role: user.role };
   user.role = newRole;
   await user.save({ validateModifiedOnly: true });
@@ -485,9 +522,24 @@ export const changeUserRole = async (
 };
 
 export const deactivateUser = async (userId: string, actor: AuthUser, ip = '') => {
+  if (actor.id === userId) {
+    throw new AppError('Cannot deactivate your own account', 400, 'USER_SELF_DEACTIVATE_FORBIDDEN');
+  }
+
   const user = await User.findById(userId);
   if (!user) {
     throw new AppError('User not found', 404, 'USER_NOT_FOUND');
+  }
+
+  if (user.role === 'SUPER_ADMIN') {
+    const otherSuperAdmins = await User.countDocuments({
+      role: 'SUPER_ADMIN',
+      isActive: true,
+      _id: { $ne: user._id },
+    });
+    if (otherSuperAdmins === 0) {
+      throw new AppError('Cannot deactivate the last active Super Admin', 400, 'LAST_SUPER_ADMIN_FORBIDDEN');
+    }
   }
 
   const before = { isActive: user.isActive };
@@ -522,6 +574,17 @@ export const deleteUser = async (userId: string, actor: AuthUser, ip = ''): Prom
   const user = await User.findById(userId);
   if (!user) {
     throw new AppError('User not found', 404, 'USER_NOT_FOUND');
+  }
+
+  if (user.role === 'SUPER_ADMIN') {
+    const otherSuperAdmins = await User.countDocuments({
+      role: 'SUPER_ADMIN',
+      isActive: true,
+      _id: { $ne: user._id },
+    });
+    if (otherSuperAdmins === 0) {
+      throw new AppError('Cannot delete the last active Super Admin', 400, 'LAST_SUPER_ADMIN_FORBIDDEN');
+    }
   }
 
   const before = { name: user.name, email: user.email, role: user.role, isActive: user.isActive };

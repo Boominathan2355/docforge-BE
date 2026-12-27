@@ -151,7 +151,12 @@ export const refreshSession = async (
   refreshToken: string,
   context: SessionContext,
 ): Promise<AuthResponse> => {
-  const payload = verifyRefreshToken(refreshToken);
+  let payload: ReturnType<typeof verifyRefreshToken>;
+  try {
+    payload = verifyRefreshToken(refreshToken);
+  } catch {
+    throw new AppError('Refresh token is invalid or expired', 401, 'AUTH_REFRESH_INVALID');
+  }
   const tokenHash = sha256(refreshToken);
 
   const tokenRecord = await RefreshToken.findOne({
@@ -198,6 +203,9 @@ export const getCurrentUser = async (userId: string): Promise<AuthUser> => {
   const user = await User.findById(userId);
   if (!user) {
     throw new AppError('User not found', 404, 'AUTH_USER_NOT_FOUND');
+  }
+  if (user.isActive === false) {
+    throw new AppError('User account is deactivated', 403, 'AUTH_USER_DEACTIVATED');
   }
 
   return toAuthUser(user);
