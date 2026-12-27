@@ -2,8 +2,9 @@ import type { GlobalRole, SpaceRole } from '../constants/roles';
 
 export interface AuthUser {
   id: string;
+  username?: string;
   name: string;
-  email: string;
+  email?: string;
   role: GlobalRole;
   groupIds?: string[];
   isActive?: boolean;

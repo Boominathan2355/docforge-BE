@@ -3,6 +3,15 @@ import { GLOBAL_ROLES } from '../constants/roles';
 
 const userSchema = new Schema(
 	{
+		username: {
+			type: String,
+			required: true,
+			unique: true,
+			lowercase: true,
+			trim: true,
+			minlength: 2,
+			maxlength: 60,
+		},
 		name: {
 			type: String,
 			required: true,
@@ -12,8 +21,8 @@ const userSchema = new Schema(
 		},
 		email: {
 			type: String,
-			required: true,
 			unique: true,
+			sparse: true,
 			lowercase: true,
 			trim: true,
 			maxlength: 255,

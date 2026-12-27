@@ -7,7 +7,8 @@
     "dev": "tsx watch server.ts",
     "start": "tsx server.ts",
     "lint": "tsc --noEmit -p tsconfig.json",
-    "test": "tsx --test src/**/*.test.ts"
+    "test": "tsx --test src/**/*.test.ts",
+    "seed:super-admin": "tsx src/scripts/seed-super-admin.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

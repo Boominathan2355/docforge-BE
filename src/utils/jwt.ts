@@ -5,7 +5,8 @@ import { AppError } from './appError';
 
 export interface AccessTokenPayload extends JwtPayload {
   sub: string;
-  email: string;
+  username?: string;
+  email?: string;
   name: string;
   role: AuthUser['role'];
   groupIds?: string[];
@@ -26,6 +27,7 @@ const parseJwtPayload = <TPayload extends JwtPayload>(decoded: string | JwtPaylo
 export const signAccessToken = (user: AuthUser): string => {
   const payload: AccessTokenPayload = {
     sub: user.id,
+    username: user.username,
     email: user.email,
     name: user.name,
     role: user.role,

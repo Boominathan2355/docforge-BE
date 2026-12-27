@@ -25,14 +25,15 @@ export interface AuthResponse {
 }
 
 export interface SignupInput {
-  name: string;
-  email: string;
+  username: string;
+  name?: string;
+  email?: string;
   password: string;
   role?: GlobalRole;
 }
 
 export interface LoginInput {
-  email: string;
+  username: string;
   password: string;
 }
 
@@ -41,8 +42,9 @@ import { recordAuditLog } from './audit.service';
 const toAuthUser = (user: HydratedDocument<UserDocument>): AuthUser => {
   return {
     id: user._id.toString(),
+    username: user.username,
     name: user.name,
-    email: user.email,
+    email: user.email ?? undefined,
     role: user.role,
     groupIds: user.groupIds ?? [],
     isActive: user.isActive,
@@ -74,17 +76,23 @@ const issueTokensForUser = async (
 };
 
 export const signup = async (input: SignupInput, context: SessionContext): Promise<AuthResponse> => {
-  const normalizedEmail = input.email.trim().toLowerCase();
+  const normalizedUsername = input.username.trim().toLowerCase();
+  const normalizedEmail = input.email ? input.email.trim().toLowerCase() : undefined;
 
-  const existingUser = await User.findOne({ email: normalizedEmail });
+  const existingUser = await User.findOne(
+    normalizedEmail
+      ? { $or: [{ username: normalizedUsername }, { email: normalizedEmail }] }
+      : { username: normalizedUsername },
+  );
   if (existingUser) {
-    throw new AppError('Email is already registered', 409, 'AUTH_EMAIL_EXISTS');
+    throw new AppError('Username or email is already registered', 409, 'AUTH_USER_EXISTS');
   }
 
   const passwordHash = await bcrypt.hash(input.password, 12);
   const user = await User.create({
-    name: input.name.trim(),
-    email: normalizedEmail,
+    username: normalizedUsername,
+    name: input.name?.trim() || input.username.trim(),
+    ...(normalizedEmail ? { email: normalizedEmail } : {}),
     passwordHash,
     role: input.role ?? 'MEMBER',
     isActive: true,
@@ -96,7 +104,13 @@ export const signup = async (input: SignupInput, context: SessionContext): Promi
     resourceType: 'user',
     resourceId: user._id.toString(),
     before: null,
-    after: { name: user.name, email: user.email, role: user.role, isActive: user.isActive },
+    after: {
+      username: user.username,
+      name: user.name,
+      email: user.email ?? null,
+      role: user.role,
+      isActive: user.isActive,
+    },
     ip: context.ipAddress ?? '',
   });
 
@@ -120,8 +134,10 @@ export const bootstrapSuperAdmin = async (
 };
 
 export const login = async (input: LoginInput, context: SessionContext): Promise<AuthResponse> => {
-  const normalizedEmail = input.email.trim().toLowerCase();
-  const user = await User.findOne({ email: normalizedEmail });
+  const normalizedIdentifier = input.username.trim().toLowerCase();
+  const user = await User.findOne({
+    $or: [{ username: normalizedIdentifier }, { email: normalizedIdentifier }],
+  });
 
   if (!user) {
     throw new AppError('Invalid credentials', 401, 'AUTH_INVALID_CREDENTIALS');

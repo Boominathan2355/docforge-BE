@@ -3,9 +3,11 @@ import { createApp } from './src/app';
 import { connectDatabase } from './src/config/database';
 import { env } from './src/config/env';
 import { registerCollaborationSocket } from './src/sockets/collaboration.socket';
+import { seedSuperAdmin } from './src/utils/seedSuperAdmin';
 
 const startServer = async (): Promise<void> => {
   await connectDatabase();
+  await seedSuperAdmin();
 
   const app = createApp();
 

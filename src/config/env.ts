@@ -16,6 +16,9 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(120),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
+  SUPER_ADMIN_USERNAME: z.string().trim().min(2).default('superadmin'),
+  SUPER_ADMIN_PASSWORD: z.string().min(8).default('SuperAdmin@123'),
+  SUPER_ADMIN_NAME: z.string().trim().min(2).default('Super Admin'),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

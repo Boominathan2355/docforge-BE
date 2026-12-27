@@ -71,8 +71,9 @@ export const upsertGrantBodySchema = z.object({
 });
 
 export const adminCreateUserBodySchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().max(255),
+  username: z.string().trim().min(2).max(60),
+  name: z.string().trim().min(2).max(120).optional(),
+  email: z.string().trim().email().max(255).optional(),
   password: z.string().min(8).max(72),
   role: z.enum(GLOBAL_ROLES).default('MEMBER'),
   groupIds: z.array(z.string().trim().min(1)).optional(),
